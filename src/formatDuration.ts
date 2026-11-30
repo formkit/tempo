@@ -89,7 +89,12 @@ function fallback(
       new Intl.NumberFormat(locale, { minimumIntegerDigits, useGrouping: false }).format
     const twoDigits = digits(2)
     let clock = `${digits(1)(abs("hours"))}:${twoDigits(abs("minutes"))}:${twoDigits(abs("seconds"))}`
-    if (d.milliseconds) clock += `.${digits(3)(abs("milliseconds"))}`
+    if (d.milliseconds) {
+      const decimal = new Intl.NumberFormat(locale)
+        .formatToParts(0.5)
+        .find((part) => part.type === "decimal")?.value ?? "."
+      clock += `${decimal}${digits(3)(abs("milliseconds"))}`
+    }
     const big = order.slice(0, 4).filter((u) => d[u]).map((u) => unitText(u, "long"))
     out = list([...big, clock], "short")
   } else {

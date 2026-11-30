@@ -36,9 +36,12 @@ describe("formatDuration", () => {
     expect(formatDuration(3_900_000, { locale: "ar-EG", style: "digital" })).toBe("١:٠٥:٠٠")
   })
 
-  it("pads localized fractional seconds in the fallback", () => {
+  it.each([
+    ["ar-EG", "١:٠٥:٠٠٫٠٠٧"],
+    ["de", "1:05:00,007"],
+  ])("localizes fractional seconds in the fallback for %s", (locale, expected) => {
     ;(Intl as any).DurationFormat = undefined
-    expect(formatDuration(3_900_007, { locale: "ar-EG", style: "digital", smallest: "milliseconds" })).toBe("١:٠٥:٠٠.٠٠٧")
+    expect(formatDuration(3_900_007, { locale, style: "digital", smallest: "milliseconds" })).toBe(expected)
   })
 
   it("localizes", () => {
