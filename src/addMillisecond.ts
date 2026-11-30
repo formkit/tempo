@@ -8,6 +8,7 @@ import type { MaybeDateInput } from "./types"
  */
 export function addMillisecond(inputDate?: MaybeDateInput, count = 1) {
   const d = date(inputDate)
-  d.setMilliseconds(d.getMilliseconds() + count)
+  // UTC setters: local ones resolve a repeated hour to its first occurrence.
+  d.setUTCMilliseconds(d.getUTCMilliseconds() + count)
   return d
 }

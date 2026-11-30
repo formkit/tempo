@@ -19,5 +19,12 @@ describe("addMinute", () => {
     )
   })
 
+  it("keeps the second occurrence of a repeated hour (DST fall-back)", () => {
+    // 2026-11-01 01:20 America/New_York happens twice; 06:20Z is the second (EST)
+    expect(addMinute("2026-11-01T01:20:00-05:00").toISOString()).toBe(
+      "2026-11-01T06:21:00.000Z"
+    )
+  })
+
   // test with the current time is at diffMinutes.
 })

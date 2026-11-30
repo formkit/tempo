@@ -32,4 +32,11 @@ describe("addMillisecond", () => {
       "2022-01-01T00:00:02.500Z"
     )
   })
+
+  it("keeps the second occurrence of a repeated hour (DST fall-back)", () => {
+    // 2026-11-01 01:20 America/New_York happens twice; 06:20Z is the second (EST)
+    expect(addMillisecond("2026-11-01T01:20:00-05:00").toISOString()).toBe(
+      "2026-11-01T06:20:00.001Z"
+    )
+  })
 })
