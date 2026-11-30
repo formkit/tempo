@@ -31,6 +31,16 @@ describe("formatDuration", () => {
     expect(formatDuration(d, o)).toBe(expected)
   })
 
+  it("localizes digital digits in the fallback", () => {
+    ;(Intl as any).DurationFormat = undefined
+    expect(formatDuration(3_900_000, { locale: "ar-EG", style: "digital" })).toBe("١:٠٥:٠٠")
+  })
+
+  it("pads localized fractional seconds in the fallback", () => {
+    ;(Intl as any).DurationFormat = undefined
+    expect(formatDuration(3_900_007, { locale: "ar-EG", style: "digital", smallest: "milliseconds" })).toBe("١:٠٥:٠٠.٠٠٧")
+  })
+
   it("localizes", () => {
     expect(formatDuration(3_900_000, { locale: "fr" })).toBe(new (Intl as any).DurationFormat("fr", { style: "long" }).format({ hours: 1, minutes: 5 }))
     expect(formatDuration({ days: 2, hours: 3 }, { locale: "de", style: "short" })).toMatch(/2.*3/)
