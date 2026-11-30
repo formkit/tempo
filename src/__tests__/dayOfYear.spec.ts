@@ -5,6 +5,10 @@ import { diffDays } from "../diffDays"
 process.env.TZ = "America/New_York"
 
 describe("dayOfYear", () => {
+  it("counts February 29 in year zero", () => {
+    expect(dayOfYear("0000-03-01")).toBe(61)
+  })
+
   it("can find the number of days in a year", () => {
     expect(dayOfYear("2023-08-01")).toBe(213)
   })

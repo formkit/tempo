@@ -12,6 +12,11 @@ function isoWeek(y: number, m: number, d: number): number {
 }
 
 describe("weekNumber", () => {
+  it("returns the ISO week for years below 100", () => {
+    expect(weekNumber("0001-01-04")).toBe(1)
+    expect(weekNumber("0099-12-31")).toBe(53)
+  })
+
   it("returns ISO 8601 weeks by default", () => {
     expect(weekNumber("2024-01-10")).toBe(2)
     expect(weekNumber("2024-01-01")).toBe(1)

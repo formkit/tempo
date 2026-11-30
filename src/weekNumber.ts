@@ -24,8 +24,12 @@ export function weekNumber(
   firstWeekContainsDate = 4
 ): number {
   const d = date(inputDate)
-  const firstWeek = (year: number) =>
-    weekStart(new Date(year, 0, firstWeekContainsDate), startOfWeekDay)
+  const firstWeek = (year: number) => {
+    // The numeric Date constructor maps years 0–99 to 1900–1999.
+    const january = new Date(2000, 0, 1)
+    january.setFullYear(year, 0, firstWeekContainsDate)
+    return weekStart(january, startOfWeekDay)
+  }
   const year = d.getFullYear()
   let start = firstWeek(year + 1)
   if (d < start) {
