@@ -359,4 +359,17 @@ describe("parse", () => {
   it("still rejects numeric literals next to variable-width tokens", () => {
     expect(() => parse("1011", "M01D", "en")).toThrow("Numbers in format")
   })
+  it("parses format() output written with native digits (#110)", () => {
+    const d = new Date(2026, 2, 8, 14, 5, 9, 120)
+    for (const locale of ["ar-EG", "bn"]) {
+      const ymd = format(d, "YYYY-MM-DD", locale)
+      expect(ymd).not.toBe("2026-03-08")
+      expect(parse(ymd, "YYYY-MM-DD", locale)).toEqual(new Date(2026, 2, 8))
+      const full = "YYYY-MM-DD HH:mm:ss.SSS"
+      expect(parse(format(d, full, locale), full, locale)).toEqual(d)
+      expect(
+        parse(format(d, { date: "short" }, locale), { date: "short" }, locale)
+      ).toEqual(new Date(2026, 2, 8))
+    }
+  })
 })

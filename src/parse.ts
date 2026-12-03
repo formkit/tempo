@@ -1,11 +1,12 @@
 import { date } from "./date"
-import { validate, styles, fixedLength, four, two, validOffset, fixedLengthByOffset, offsetToSecs, TimezoneToken } from "./common"
+import { validate, styles, asciiDigits, fixedLength, four, two, validOffset, fixedLengthByOffset, offsetToSecs, TimezoneToken } from "./common"
 import { formatStr } from "./formatStr"
 import { fourDigitYear } from "./fourDigitYear"
 import { ap } from "./ap"
 import { range } from "./range"
 import { monthDays } from "./monthDays"
 import { parts } from "./parts"
+import { deviceLocale } from "./deviceLocale"
 import type {
   ParseOptions,
   Format,
@@ -63,7 +64,7 @@ export function parse(
     // When parts are filtered out the input may legitimately contain text the
     // remaining format doesn't describe, so only match strictly otherwise.
     parsedParts = parseParts(
-      dateStr,
+      asciiDigits(dateStr, locale === "device" ? deviceLocale() : locale),
       formatParts,
       formatParts.length === allParts.length
     )

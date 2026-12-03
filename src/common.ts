@@ -186,6 +186,23 @@ function localeZero(locale: string): string {
 }
 
 /**
+ * Replaces a locale’s native digits (e.g. "٢٠٢٦" for ar-EG) with ASCII digits
+ * so the numbers format() writes can be read back.
+ * @param str - The string to normalize.
+ * @param locale - The locale whose digits to replace.
+ */
+export function asciiDigits(str: string, locale: string): string {
+  const zero = localeZero(locale).codePointAt(0)!
+  if (zero === 48) return str
+  let out = ""
+  for (const char of str) {
+    const digit = char.codePointAt(0)! - zero
+    out += digit >= 0 && digit <= 9 ? digit : char
+  }
+  return out
+}
+
+/**
  * Returns the parts filled with pertinent values.
  * @param [inputDate] - The date to fill parts for
  * @param parts - An array of parts to fill
