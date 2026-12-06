@@ -8,6 +8,7 @@ import type { MaybeDateInput } from "./types"
  */
 export function addHour(inputDate?: MaybeDateInput, count = 1) {
   const d = date(inputDate)
-  d.setHours(d.getHours() + count)
+  // Shift by elapsed time so the repeated hour at the end of DST is not skipped or doubled.
+  d.setTime(d.getTime() + count * 3600000)
   return d
 }
