@@ -17,5 +17,11 @@ describe("addHour", () => {
     )
   })
 
+  it("adds one real hour across the repeated DST hour", () => {
+    // 2022-11-06 01:30 EDT -> 01:30 EST in America/New_York
+    expect(addHour("2022-11-06T05:30:00Z").toISOString()).toBe("2022-11-06T06:30:00.000Z")
+    expect(addHour("2022-11-06T06:30:00Z", -1).toISOString()).toBe("2022-11-06T05:30:00.000Z")
+  })
+
   // test with the current time is at diffHours.
 })
