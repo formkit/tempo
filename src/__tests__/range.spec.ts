@@ -52,7 +52,7 @@ const locales = [
 ]
 
 describe("month ranges", () => {
-  it('generates "short" months in each locale that matches dates date dateStyle "short" months.', () => {
+  it('generates "short" months in each locale that match the in-context "short" months.', () => {
     const monthRanges = locales.map((locale) =>
       range("MMM", locale, true).map((m) => m.toLowerCase())
     )
@@ -64,7 +64,8 @@ describe("month ranges", () => {
           `2020-${String(month).padStart(2, "0")}-01T00:00:00`
         )
         const parts = new Intl.DateTimeFormat(locale, {
-          dateStyle: "medium",
+          day: "numeric",
+          month: "short",
         }).formatToParts(date)
         monthNames.push(
           parts.find((part) => part.type === "month")!.value.toLowerCase()
