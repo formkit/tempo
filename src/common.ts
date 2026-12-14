@@ -301,7 +301,8 @@ function createPartMap(
             break
           case "MMM":
             formattedParts = new Intl.DateTimeFormat(preciseLocale, {
-              dateStyle: "medium",
+              day: "numeric",
+              month: "short",
               timeZone: "UTC",
             })
               .formatToParts(d)

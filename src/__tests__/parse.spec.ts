@@ -113,6 +113,13 @@ describe("parse", () => {
       expect(parse(str, "D MMMM YYYY", locale)).toEqual(d)
     }
   })
+  it("can parse the short month name format() writes in de", () => {
+    for (let month = 0; month < 12; month++) {
+      const d = new Date(2026, month, 9)
+      const str = format(d, "D MMM YYYY", "de")
+      expect(parse(str, "D MMM YYYY", "de")).toEqual(d)
+    }
+  })
   it("can parse the ko long date", () => {
     const d = new Date(2026, 0, 9)
     const str = format(d, { date: "long" }, "ko")

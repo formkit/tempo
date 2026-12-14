@@ -55,6 +55,9 @@ describe("format", () => {
   it("can render a short month name", () => {
     expect(format("1999-12-06", "MMM")).toEqual("Dec")
   })
+  it("renders a genitive short month name in de", () => {
+    expect(format("2022-03-04", "D MMM YYYY", "de", true)).toBe("4 März 2022")
+  })
   it("can render a long month name", () => {
     expect(format("1999-01-06", "MMMM")).toEqual("January")
   })
