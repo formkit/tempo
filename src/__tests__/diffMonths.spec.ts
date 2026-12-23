@@ -3,6 +3,8 @@ import { diffMonths } from "../diffMonths"
 import { addMonth } from "../addMonth"
 import { date } from "../date"
 
+process.env.TZ = "America/New_York"
+
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -41,6 +43,25 @@ describe("differenceInMonths", () => {
     expect(diffMonths("2024-02-15T10:00:00", "2024-03-15T09:00:00")).toBe(0)
     expect(diffMonths("2024-03-15T10:00:00", "2024-02-15T10:00:00")).toBe(1)
     expect(diffMonths("2025-02-15T09:00:00", "2024-02-15T10:00:00")).toBe(11)
+  })
+
+  it("returns zero across the repeated hour in New York", () => {
+    const earlier = "2024-11-03T01:45:00-04:00"
+    const later = "2024-11-03T01:15:00-05:00"
+    expect(diffMonths(later, earlier)).toBe(0)
+    expect(diffMonths(earlier, later)).toBe(0)
+  })
+
+  it("keeps a completed month when the clock goes back", () => {
+    const start = "2024-10-03T01:30:00-04:00"
+    expect(diffMonths("2024-11-03T01:15:00-04:00", start)).toBe(0)
+    expect(diffMonths("2024-11-03T01:15:00-05:00", start)).toBe(1)
+  })
+
+  it("moves an anniversary in a skipped hour forward by the gap", () => {
+    const start = "2024-02-10T02:30:00-05:00"
+    expect(diffMonths("2024-03-10T03:15:00-04:00", start)).toBe(0)
+    expect(diffMonths("2024-03-10T03:30:00-04:00", start)).toBe(1)
   })
 
   it("different should be 3 month compared to the current time", () => {
