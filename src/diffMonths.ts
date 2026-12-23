@@ -3,16 +3,6 @@ import type { DateInput, MaybeDateInput } from "./types"
 import { monthDays } from "./monthDays"
 
 /**
- * Milliseconds since local midnight.
- */
-function timeOfDay(d: Date): number {
-  return (
-    ((d.getHours() * 60 + d.getMinutes()) * 60 + d.getSeconds()) * 1000 +
-    d.getMilliseconds()
-  )
-}
-
-/**
  * Returns the difference between 2 dates in months.
  * @param dateA - A date to compare with the dateB date
  * @param [dateB] - A date to compare with the dateA date or nothing to compare with the current time
@@ -35,17 +25,12 @@ export function diffMonths(dateA: MaybeDateInput, dateB?: MaybeDateInput): numbe
   }
 
   // we first get the amount of calendar months
-  let months = (l.getFullYear() - r.getFullYear()) * 12 + (l.getMonth() - r.getMonth())
+  const months = (l.getFullYear() - r.getFullYear()) * 12 + (l.getMonth() - r.getMonth())
+  if (months === 0) return 0
 
-  const ld = l.getDate()
-  const rd = r.getDate()
-
-  // A month is complete once the anniversary (clamped to the month's length,
-  // so Jan 31 → Feb 28) and its time of day have been reached.
-  const anniversary = Math.min(rd, monthDays(l))
-  if (ld < anniversary || (ld == anniversary && timeOfDay(l) < timeOfDay(r))) {
-    months--
-  }
-  //ensures we don't give back -0
-  return months == 0 ? 0 : months
+  // Compare instants so a repeated or skipped hour is resolved by Date.
+  // Clamp the anniversary to the last day of the target month (Jan 31 → Feb 28).
+  const day = Math.min(r.getDate(), monthDays(l))
+  r.setFullYear(l.getFullYear(), l.getMonth(), day)
+  return l < r ? months - 1 : months
 }
