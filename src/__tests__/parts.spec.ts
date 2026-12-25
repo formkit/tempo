@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest"
+import { describe, it, expect, vi } from "vitest"
 import { parts } from "../parts"
 process.env.TZ = "America/New_York"
 
@@ -19,5 +19,31 @@ describe("parts", () => {
       parts({ time: "long" }, "en").find((p) => p.partName === "timeZoneName")
         ?.token
     ).toBe("ZZ")
+  })
+  it("preserves escaped tokens in format() and parse() after style formats run first", async () => {
+    vi.resetModules()
+    const { format } = await import("../format")
+    const { parse } = await import("../parse")
+    const d = new Date("2024-01-15T15:30:00Z")
+
+    // Populate shared token pattern cache via style formats first
+    format(d, { date: "full", time: "full" }, "en")
+    format(d, { date: "short", time: "short" }, "en")
+
+    expect(format(d, "C\\heckin: MMM D, YYYY", "en")).toBe(
+      "Checkin: Jan 15, 2024"
+    )
+    expect(format(d, "YYYY-MM-DD \\M \\D \\YY", "en")).toBe(
+      "2024-01-15 M D YY"
+    )
+    expect(format(d, "YYYY-MM-DDTHH:mm:ss\\Z", "en")).toBe(
+      "2024-01-15T10:30:00Z"
+    )
+
+    const formatted = format(d, "MMMM D, YYYY \\At h:mm A", "en")
+    expect(formatted).toBe("January 15, 2024 At 10:30 AM")
+    expect(parse(formatted, "MMMM D, YYYY \\At h:mm A", "en")).toEqual(
+      new Date("2024-01-15T10:30:00")
+    )
   })
 })

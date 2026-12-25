@@ -19,6 +19,11 @@ import type {
   NamedFormats,
   NamedFormatOption,
 } from "./types"
+function tokenPattern(pattern: FormatPattern): RegExp {
+  if (!pattern[2]) pattern[2] = new RegExp(`(.)?(${pattern[0]})`, "g")
+  return pattern[2]
+}
+
 /**
  * Given a format string, produce an array of matching "parts", each part
  * contains a regular expression and the corresponding
@@ -33,10 +38,11 @@ export function parts(format: Format, locale: string): Part[] {
   let f = format
   let match = 0
   const testPattern = (pattern: FormatPattern) => {
-    if (!pattern[2]) pattern[2] = new RegExp(`(.)?(${pattern[0]})`, "g")
-    if (pattern[2].test(f)) {
+    const re = tokenPattern(pattern)
+    re.lastIndex = 0
+    if (re.test(f)) {
       let didAdd = 0
-      f = f.replace(pattern[2], (_, prefix, actualMatch) => {
+      f = f.replace(re, (_, prefix, actualMatch) => {
         if (prefix === "\\") return actualMatch
         return `${typeof prefix === "string" ? prefix : ""}{!${
           didAdd++ ? match : match++
@@ -143,14 +149,12 @@ function styleParts(
       if (formatPattern === undefined) return
       const partValue = formatPattern[1][partName]
       if (!partValue) return
-      if (!formatPattern[2])
-        formatPattern[2] = new RegExp(`${formatPattern[0]}`, "g")
       return {
         option: { [partName]: partValue },
         partName,
         partValue,
         token: formatPattern[0],
-        pattern: formatPattern[2],
+        pattern: tokenPattern(formatPattern),
         hour12: hourType === 12,
       }
     })
