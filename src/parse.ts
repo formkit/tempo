@@ -237,7 +237,19 @@ export function parseParts(
     } else if (next) {
       // Variable length parse.
       if (next.partName === "literal") {
-        len = dateStr.indexOf(next.partValue, pos) - pos
+        let end = dateStr.indexOf(next.partValue, pos)
+        const after = formatParts[i + 1]
+        if (after && (after.partName === "year" || after.partName === "day")) {
+          // A name can contain the literal ("Meán Fómhair 2026" in Irish), the
+          // one that ends it is not followed by a letter.
+          while (
+            end >= 0 &&
+            /\p{L}/u.test(dateStr.charAt(end + next.partValue.length))
+          ) {
+            end = dateStr.indexOf(next.partValue, end + 1)
+          }
+        }
+        len = end - pos
         if (len < 0) throw new Error()
       } else if (next.partName === "dayPeriod") {
         // Our validator is ensuring that the current item must be a variable
