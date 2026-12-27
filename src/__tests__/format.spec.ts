@@ -146,6 +146,25 @@ describe("format", () => {
       "14 мар. 2023 г."
     )
   })
+  it.each(["fr", "sv", "nb", "he", "ro", "en", "ru"])(
+    "writes the month and weekday names of the %s date styles",
+    (locale) => {
+      for (const dateStyle of ["full", "long", "medium"] as const) {
+        const intl = new Intl.DateTimeFormat(locale, {
+          dateStyle,
+          timeZone: "UTC",
+        })
+        for (let month = 0; month < 12; month++) {
+          const date = new Date(Date.UTC(2026, month, month + 10, 12))
+          const written = format({ date, format: dateStyle, locale, tz: "UTC" })
+          expect(written.normalize("NFKC")).toBe(
+            intl.format(date).normalize("NFKC")
+          )
+        }
+      }
+    }
+  )
+
   it("can include the timezone of a date", () => {
     expect(format("2023-05-05T05:30:10Z", "HH:mm:ss Z", "en")).toBe(
       "01:30:10 -04:00"

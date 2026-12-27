@@ -346,6 +346,20 @@ describe("parse", () => {
       parse("JANUARY 6, 2024", "MMMM D, YYYY", "en").getFullYear()
     ).toBe(2024)
   })
+  it.each(["full", "long", "D MMMM YYYY"] as const)(
+    "reads back names that contain a space in the %s format",
+    (style) => {
+      for (let month = 0; month < 12; month++) {
+        const d = new Date(2026, month, 3)
+        expect(parse(format(d, style, "ga"), style, "ga")).toEqual(d)
+      }
+    }
+  )
+  it("parses a day that is padded with a space", () => {
+    expect(parse("January  6, 2024", "MMMM D, YYYY", "en")).toEqual(
+      new Date(2024, 0, 6)
+    )
+  })
   it("allows numeric literals between fixed-width parts (formkit/formkit#1134)", () => {
     const d = new Date(2024, 4, 17)
     expect(format(d, "YYYY-MM-01", "en")).toBe("2024-05-01")

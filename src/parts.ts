@@ -138,7 +138,8 @@ function styleParts(
         part.value,
         locale,
         part.type === "hour" ? hourType : undefined,
-        options
+        options,
+        formatter
       )
       if (formatPattern === undefined) return
       const partValue = formatPattern[1][partName]
@@ -163,13 +164,15 @@ function styleParts(
  *
  * @param partName - The part name to guess for, like 'year' or 'month'
  * @param partValue - The current value, it is assumed this is the smallest denom.
+ * @param formatter - The formatter that produced the value.
  */
 function guessPattern<T extends Intl.DateTimeFormatPartTypes>(
   partName: T,
   partValue: string,
   locale: string,
   hour: T extends "hour" ? 12 | 24 : undefined,
-  options: Intl.DateTimeFormatOptions
+  options: Intl.DateTimeFormatOptions,
+  formatter: Intl.DateTimeFormat
 ): FormatPattern | undefined {
   const l = partValue.length
   const n = !isNaN(Number(partValue))
@@ -180,7 +183,7 @@ function guessPattern<T extends Intl.DateTimeFormatPartTypes>(
       return l === 2 ? tokens.get("YY") : tokens.get("YYYY")
     case "month":
       if (n) return l === 1 ? tokens.get("M") : tokens.get("MM")
-      style = partStyle(locale, partName, partValue)
+      style = nameStyle(locale, partName, partValue, formatter)
       switch (style) {
         case "long":
           return tokens.get("MMMM")
@@ -190,7 +193,7 @@ function guessPattern<T extends Intl.DateTimeFormatPartTypes>(
     case "day":
       return l === 1 ? tokens.get("D") : tokens.get("DD")
     case "weekday":
-      style = partStyle(locale, partName, partValue)
+      style = nameStyle(locale, partName, partValue, formatter)
       switch (style) {
         case "narrow":
           return tokens.get("d")
@@ -217,6 +220,33 @@ function guessPattern<T extends Intl.DateTimeFormatPartTypes>(
       return undefined
   }
   /* eslint-enable @typescript-eslint/no-non-null-assertion */
+}
+
+/**
+ * Determines the style of the month or weekday names a formatter writes. One
+ * name can be the same in both styles ("mars" in French), so unless the value
+ * is a long name the other months and weekdays are checked for one.
+ * @param locale - Locale string
+ * @param part - The part to attempt a lookup on
+ * @param value - The value the formatter gave for the part
+ * @param formatter - The formatter to check
+ */
+function nameStyle(
+  locale: string,
+  part: "month" | "weekday",
+  value: string,
+  formatter: Intl.DateTimeFormat
+): NamedFormatOption | undefined {
+  const style = partStyle(locale, part, value)
+  // From January 30, steps of 29 days reach every month and every weekday.
+  for (let i = 0; style !== "long" && i < 12; i++) {
+    const name = formatter
+      .formatToParts(new Date(Date.UTC(1999, 0, 30 + i * 29)))
+      .find((segment) => segment.type === part)
+    if (name && partStyle(locale, part, normStr(name).value) === "long")
+      return "long"
+  }
+  return style
 }
 
 /**
