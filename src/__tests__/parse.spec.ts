@@ -359,4 +359,11 @@ describe("parse", () => {
   it("still rejects numeric literals next to variable-width tokens", () => {
     expect(() => parse("1011", "M01D", "en")).toThrow("Numbers in format")
   })
+
+  it("parses a format that uses the same token more than once", () => {
+    const original = new Date("2024-03-05T00:00:00")
+    for (const f of ["YYYY-MM-DD (YYYY)", "D MMM YYYY, MMM D"]) {
+      expect(parse(format(original, f, "en"), f, "en")).toEqual(original)
+    }
+  })
 })
