@@ -35,14 +35,14 @@ export function parts(format: Format, locale: string): Part[] {
   const testPattern = (pattern: FormatPattern) => {
     if (!pattern[2]) pattern[2] = new RegExp(`(.)?(${pattern[0]})`, "g")
     if (pattern[2].test(f)) {
-      let didAdd = 0
+      let didAdd = false
       f = f.replace(pattern[2], (_, prefix, actualMatch) => {
         if (prefix === "\\") return actualMatch
-        return `${typeof prefix === "string" ? prefix : ""}{!${
-          didAdd++ ? match : match++
-        }!}`
+        didAdd = true
+        return `${typeof prefix === "string" ? prefix : ""}{!${match}!}`
       })
-      return !!didAdd
+      if (didAdd) match++
+      return didAdd
     }
     return false
   }

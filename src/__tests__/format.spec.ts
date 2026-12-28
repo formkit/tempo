@@ -175,6 +175,21 @@ describe("format", () => {
       format("2040-12-17T05:00:00.000Z", "C\\heckin: MMM D, YYYY", "en")
     ).toBe("Checkin: Dec 17, 2040")
   })
+
+  it("can use the same token more than once", () => {
+    const d = "2024-03-05T14:30:00"
+    expect(format(d, "YYYY YYYY", "en")).toBe("2024 2024")
+    expect(format(d, "YYYY-MM-DD (YYYY)", "en")).toBe("2024-03-05 (2024)")
+    expect(format(d, "D MMM D MMM", "en")).toBe("5 Mar 5 Mar")
+    expect(format(d, "h:mm a, h:mm a", "en")).toBe("2:30 pm, 2:30 pm")
+    expect(format(d, "D D D", "en")).toBe("5 5 5")
+  })
+
+  it("still rejects different tokens for the same date part", () => {
+    expect(() => format("2024-03-05T14:30:00", "D DD", "en")).toThrow(
+      "Cannot reuse format tokens."
+    )
+  })
 })
 
 describe("format with a timezone", () => {
