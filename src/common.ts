@@ -408,14 +408,7 @@ export function validOffset(offset: string, token: TimezoneToken = "Z") {
  * @returns The escaped string.
  */
 export function escapeTokens(str: string): string {
-  return clockAgnostic
-    .concat(clock24)
-    .concat(clock12)
-    .concat(fractionalSeconds)
-    .sort((a, b) => (a[0].length > b[0].length ? 1 : -1))
-    .reduce((target, part) => {
-      return target.replace(part[0], `\\${part[0]}`)
-    }, str)
+  return str.replace(/YY|SSS|[MDdmsZHhaA]/g, "\\$&")
 }
 
 /**

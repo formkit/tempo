@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest"
 import { formatStr } from "../formatStr"
 import { format } from "../format"
+import { parse } from "../parse"
+import { date } from "../date"
+import { escapeTokens } from "../common"
 process.env.TZ = "America/New_York"
 
 describe("formatStr", () => {
@@ -62,5 +65,29 @@ describe("formatStr", () => {
   })
   it("uses the Z token for full time", () => {
     expect(formatStr({ time: "full" }, "en")).toBe("h:mm:ss A Z")
+  })
+  it("escapes every token occurrence in literals when escapeLiterals is true", () => {
+    const d = date("2024-03-04T14:05:00")
+    const esFmt = formatStr({ date: "long", time: "short" }, "es", true)
+    expect(esFmt).toContain("\\a l\\a\\s")
+    const esFormatted = format(d, esFmt, "es")
+    expect(esFormatted).toBe(format(d, { date: "long", time: "short" }, "es"))
+    expect(parse(esFormatted, esFmt, "es")).toEqual(d)
+
+    const lvFmt = formatStr("full", "lv", true)
+    expect(lvFmt).toContain("g\\a\\d\\a")
+    expect(format(d, lvFmt, "lv")).toBe(format(d, "full", "lv"))
+  })
+  it("escapes repeated and consecutive token characters without double-escaping", () => {
+    expect(escapeTokens(" a las ")).toBe(" \\a l\\a\\s ")
+    expect(escapeTokens(" pada ")).toBe(" p\\a\\d\\a ")
+    expect(escapeTokens("pass")).toBe("p\\a\\s\\s")
+    expect(escapeTokens("add")).toBe("\\a\\d\\d")
+    expect(escapeTokens("MM")).toBe("\\M\\M")
+    expect(escapeTokens("YYYY")).toBe("\\YY\\YY")
+    expect(escapeTokens("SSS")).toBe("\\SSS")
+    expect(format("2024-03-04T14:05:06", escapeTokens("pass add"), "en")).toBe(
+      "pass add"
+    )
   })
 })
