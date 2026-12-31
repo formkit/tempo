@@ -123,7 +123,12 @@ export function parse(
       } else if (t === "s") {
         parsed.set("ss", v)
       } else if (t === "a" || t === "A") {
-        a = part.value.toLowerCase() === ap("am", locale).toLowerCase()
+        const period = normalizePeriod(part.value)
+        const is = (p: "am" | "pm") =>
+          period === p || period === normalizePeriod(ap(p, locale))
+        if (is("am")) a = true
+        else if (is("pm")) a = false
+        else return invalid()
       } else if (t === "Z" || t === "ZZ") {
         offset = validOffset(part.value, t)
       } else {
@@ -200,6 +205,14 @@ export function parse(
  */
 function normalizeLiteral(literal: string): string {
   return literal.normalize("NFKC").replace(/\s/g, " ").toLowerCase()
+}
+
+/**
+ * Normalizes a day period so "AM", "a.m." and "a. m." all compare equal.
+ * @param period - The day period to normalize.
+ */
+function normalizePeriod(period: string): string {
+  return period.normalize("NFKC").replace(/[.\s]/g, "").toLowerCase()
 }
 
 export function parseParts(
