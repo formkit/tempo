@@ -146,7 +146,7 @@ export function parse(
       }
     }
   })
-  let hours = parsed.get("HH") || 0
+  let hours = parsed.get("HH")!
   if (a === false) {
     hours += hours === 12 ? 0 : 12
     parsed.set("HH", hours === 24 ? 0 : hours)
@@ -154,7 +154,7 @@ export function parse(
     // 12am === 00 in 24 hour clock.
     parsed.set("HH", 0)
   }
-  parsed.set("MM", (parsed.get("MM") || 1) - 1)
+  parsed.set("MM", parsed.get("MM")! - 1)
   // eslint-disable-next-line prefer-const
   let [Y, M, D, h, m, s, ms] = Array.from(parsed.values())
 

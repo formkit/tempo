@@ -202,6 +202,17 @@ describe("parse", () => {
   it("throws when parsing an date with a placeholder month", () => {
     expect(() => parse("MMMM 17, 1987", { date: "long" }, "en")).toThrow()
   })
+  it("throws on a month or hour that is zero, empty or not a number", () => {
+    for (const [value, pattern] of [
+      ["2024-00-15", "YYYY-MM-DD"],
+      ["0/15/2024", "M/D/YYYY"],
+      ["/15/2024", "M/D/YYYY"],
+      ["2024-ab-15", "YYYY-MM-DD"],
+      ["xx:30 pm", "h:mm a"],
+    ]) {
+      expect(() => parse(value, pattern, "en")).toThrow("does not match format")
+    }
+  })
   it("can parse a full date with a timezone offset", () => {
     expect(
       parse("Friday, May 5, 2023 at 1:30:10 AM -06:00", {
