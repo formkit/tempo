@@ -182,6 +182,33 @@ describe("parse", () => {
       }).toISOString()
     ).toBe("1999-03-12T10:55:00.000Z")
   })
+  it("reads plain am and pm in locales that write them differently", () => {
+    for (const locale of ["en", "en-CA", "es", "ja"]) {
+      for (const [period, hour] of [
+        ["am", 9],
+        ["A.M.", 9],
+        ["pm", 21],
+        ["P.M.", 21],
+      ] as const) {
+        const parsed = parse(`9:30 ${period}`, "h:mm a", locale)
+        expect([locale, period, parsed.getHours()]).toEqual([locale, period, hour])
+      }
+    }
+  })
+  it("reads back the day period format() writes", () => {
+    for (const locale of ["en-CA", "es", "ja", "ko", "ar", "tr"]) {
+      for (const hour of [0, 9, 12, 21]) {
+        const time = format(new Date(2024, 0, 15, hour, 30), "h:mm a", locale)
+        const parsed = parse(time, "h:mm a", locale)
+        expect([locale, parsed.getHours()]).toEqual([locale, hour])
+      }
+    }
+  })
+  it("throws on an unknown day period", () => {
+    for (const time of ["9:30 xx", "9:30 "]) {
+      expect(() => parse(time, "h:mm a", "en")).toThrow("does not match format")
+    }
+  })
   it("can parse am and pm accurately on a 12 hour clock at 12pm", () => {
     expect(
       parse("Saturday, October 1, 2022 at 12:00 PM", {
